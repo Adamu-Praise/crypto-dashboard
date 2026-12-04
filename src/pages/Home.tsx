@@ -5,6 +5,7 @@ import { useWatchlist } from '../hooks/useWatchlist'
 import { useCurrency } from '../hooks/useCurrency'
 import { formatMoney } from '../currency'
 import CurrencySelect from '../components/CurrencySelect'
+import ThemeToggle from '../components/ThemeToggle'
 import '../App.css'
 
 type SortKey = 'name' | 'current_price' | 'price_change_percentage_24h' | 'market_cap'
@@ -94,6 +95,7 @@ function Home() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <CurrencySelect onChange={handleCurrencyChange} />
+        <ThemeToggle />
         <button
           className={watchlistOnly ? 'filter-btn active' : 'filter-btn'}
           onClick={() => setWatchlistOnly(!watchlistOnly)}

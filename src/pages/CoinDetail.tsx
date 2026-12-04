@@ -13,6 +13,7 @@ import type { CoinDetails } from '../types'
 import { useCurrency } from '../hooks/useCurrency'
 import { formatMoney } from '../currency'
 import CurrencySelect from '../components/CurrencySelect'
+import ThemeToggle from '../components/ThemeToggle'
 
 interface ChartPoint {
   time: number
@@ -134,9 +135,12 @@ function CoinDetail() {
   return (
     <main className="container">
       <div className="topbar">
-        <Link to="/">← Back</Link>
-        <CurrencySelect onChange={handleCurrencyChange} />
-      </div>
+      <Link to="/">← Back</Link>
+      <div className="topbar-actions">
+      <CurrencySelect onChange={handleCurrencyChange} />
+      <ThemeToggle />
+     </div>
+</div>
 
       {details && md ? (
         <>
@@ -168,29 +172,34 @@ function CoinDetail() {
 
       {!loading && !error && (
         <ResponsiveContainer width="100%" height={350}>
-          <LineChart data={data}>
-            <CartesianGrid stroke="#1e293b" />
-            <XAxis
-              dataKey="time"
-              type="number"
-              domain={['dataMin', 'dataMax']}
-              tickFormatter={formatTick}
-              stroke="#94a3b8"
-            />
-            <YAxis
-              domain={['auto', 'auto']}
-              width={110}
-              tickFormatter={(v: number) => formatMoney(v, currency, Math.abs(v) < 1 ? 6 : 0)}
-              stroke="#94a3b8"
-            />
-            <Tooltip
-              formatter={(value) => [formatMoney(Number(value), currency), 'Price']}
-              labelFormatter={(label) => new Date(Number(label)).toLocaleString()}
-              contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 8 }}
-            />
-            <Line type="monotone" dataKey="price" stroke="#38bdf8" dot={false} strokeWidth={2} />
-          </LineChart>
-        </ResponsiveContainer>
+  <LineChart data={data}>
+    <CartesianGrid stroke="var(--row)" />
+    <XAxis
+      dataKey="time"
+      type="number"
+      domain={['dataMin', 'dataMax']}
+      tickFormatter={formatTick}
+      stroke="var(--muted)"
+    />
+    <YAxis
+      domain={['auto', 'auto']}
+      width={110}
+      tickFormatter={(v: number) => formatMoney(v, currency, Math.abs(v) < 1 ? 6 : 0)}
+      stroke="var(--muted)"
+    />
+    <Tooltip
+      formatter={(value) => [formatMoney(Number(value), currency), 'Price']}
+      labelFormatter={(label) => new Date(Number(label)).toLocaleString()}
+      contentStyle={{
+        background: 'var(--card)',
+        color: 'var(--text)',
+        border: '1px solid var(--border)',
+        borderRadius: 8,
+      }}
+    />
+    <Line type="monotone" dataKey="price" stroke="var(--accent)" dot={false} strokeWidth={2} />
+  </LineChart>
+</ResponsiveContainer>
       )}
 
       {stats.length > 0 && (
