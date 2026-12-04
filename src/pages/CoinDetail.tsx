@@ -10,6 +10,9 @@ import {
   YAxis,
 } from 'recharts'
 import type { CoinDetails } from '../types'
+import { useCurrency } from '../hooks/useCurrency'
+import { formatMoney } from '../currency'
+import CurrencySelect from '../components/CurrencySelect'
 
 interface ChartPoint {
   time: number
@@ -25,13 +28,14 @@ const RANGES = [
 
 function CoinDetail() {
   const { id } = useParams()
+  const { currency } = useCurrency()
   const [days, setDays] = useState(7)
   const [data, setData] = useState<ChartPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [details, setDetails] = useState<CoinDetails | null>(null)
 
-  // Coin info and stats (fetched once per coin)
+  // Coin info and stats (all currencies come back in one response)
   useEffect(() => {
     let ignore = false
 
@@ -55,14 +59,14 @@ function CoinDetail() {
     }
   }, [id])
 
-  // Chart data (refetched when the range changes)
+  // Chart data (refetched when the range or currency changes)
   useEffect(() => {
     let ignore = false
 
     async function fetchChart() {
       try {
         const res = await fetch(
-          `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${days}`
+          `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${currency}&days=${days}`
         )
         if (!res.ok) throw new Error(`Request failed (${res.status})`)
         const json: { prices: [number, number][] } = await res.json()
@@ -83,7 +87,7 @@ function CoinDetail() {
     return () => {
       ignore = true
     }
-  }, [id, days])
+  }, [id, days, currency])
 
   function handleRangeChange(newDays: number) {
     if (newDays === days) return
@@ -92,42 +96,56 @@ function CoinDetail() {
     setDays(newDays)
   }
 
+  function handleCurrencyChange() {
+    setLoading(true)
+    setError(null)
+  }
+
   const formatTick = (t: number) =>
     days === 1
       ? new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
       : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
-  const money = (n: number) => `$${n.toLocaleString()}`
+  const md = details?.market_data
 
-  const stats = details
+  // Not every coin has a value in every currency, so fall back to a dash
+  const money = (values: Record<string, number> | undefined, decimals?: number) => {
+    const v = values?.[currency]
+    return v === undefined || v === null ? '—' : formatMoney(v, currency, decimals)
+  }
+
+  const stats = md
     ? [
-        { label: 'Market Cap', value: money(details.market_data.market_cap.usd) },
-        { label: '24h High', value: money(details.market_data.high_24h.usd) },
-        { label: '24h Low', value: money(details.market_data.low_24h.usd) },
-        { label: 'All-Time High', value: money(details.market_data.ath.usd) },
+        { label: 'Market Cap', value: money(md.market_cap, 0) },
+        { label: '24h High', value: money(md.high_24h) },
+        { label: '24h Low', value: money(md.low_24h) },
+        { label: 'All-Time High', value: money(md.ath) },
         {
           label: 'Circulating Supply',
-          value: details.market_data.circulating_supply?.toLocaleString() ?? '—',
+          value: md.circulating_supply?.toLocaleString() ?? '—',
         },
         {
           label: 'Total Supply',
-          value: details.market_data.total_supply?.toLocaleString() ?? '—',
+          value: md.total_supply?.toLocaleString() ?? '—',
         },
       ]
     : []
 
   return (
     <main className="container">
-      <Link to="/">← Back</Link>
+      <div className="topbar">
+        <Link to="/">← Back</Link>
+        <CurrencySelect onChange={handleCurrencyChange} />
+      </div>
 
-      {details ? (
+      {details && md ? (
         <>
           <div className="coin-header">
             <img src={details.image.small} alt={details.name} width={40} height={40} />
             <h1>{details.name}</h1>
             <span>{details.symbol.toUpperCase()}</span>
           </div>
-          <p className="price">{money(details.market_data.current_price.usd)}</p>
+          <p className="price">{money(md.current_price)}</p>
         </>
       ) : (
         <h1>{id}</h1>
@@ -161,12 +179,12 @@ function CoinDetail() {
             />
             <YAxis
               domain={['auto', 'auto']}
-              width={80}
-              tickFormatter={(v: number) => `$${v.toLocaleString()}`}
+              width={110}
+              tickFormatter={(v: number) => formatMoney(v, currency, Math.abs(v) < 1 ? 6 : 0)}
               stroke="#94a3b8"
             />
             <Tooltip
-              formatter={(value) => [`$${Number(value).toLocaleString()}`, 'Price']}
+              formatter={(value) => [formatMoney(Number(value), currency), 'Price']}
               labelFormatter={(label) => new Date(Number(label)).toLocaleString()}
               contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 8 }}
             />

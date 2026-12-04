@@ -12,11 +12,11 @@ export interface CoinDetails {
   symbol: string
   image: { small: string }
   market_data: {
-    current_price: { usd: number }
-    market_cap: { usd: number }
-    high_24h: { usd: number }
-    low_24h: { usd: number }
-    ath: { usd: number }
+    current_price: Record<string, number>
+    market_cap: Record<string, number>
+    high_24h: Record<string, number>
+    low_24h: Record<string, number>
+    ath: Record<string, number>
     circulating_supply: number | null
     total_supply: number | null
   }
