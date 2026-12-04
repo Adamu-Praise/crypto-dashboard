@@ -21,3 +21,10 @@ export interface CoinDetails {
     total_supply: number | null
   }
 }
+
+export interface Holding {
+  uid: string
+  coinId: string
+  amount: number
+  buyPrice: number
+}

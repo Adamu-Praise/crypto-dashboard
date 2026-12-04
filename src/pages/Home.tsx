@@ -96,6 +96,7 @@ function Home() {
         />
         <CurrencySelect onChange={handleCurrencyChange} />
         <ThemeToggle />
+        <Link to="/portfolio" className="filter-btn">💼 Portfolio</Link>
         <button
           className={watchlistOnly ? 'filter-btn active' : 'filter-btn'}
           onClick={() => setWatchlistOnly(!watchlistOnly)}
