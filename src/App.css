@@ -33,3 +33,19 @@ th:hover { color: #38bdf8; }
   th, td { padding: 0.6rem 0.4rem; font-size: 0.9rem; }
   .hide-mobile { display: none; }
 }
+
+a { color: #e2e8f0; text-decoration: none; }
+a:hover { color: #38bdf8; }
+
+.ranges { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.range {
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.range:hover { border-color: #38bdf8; }
+.range.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 600; }
