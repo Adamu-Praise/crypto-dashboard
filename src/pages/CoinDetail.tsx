@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import type { CoinDetails } from '../types'
 
 interface ChartPoint {
   time: number
@@ -28,7 +29,33 @@ function CoinDetail() {
   const [data, setData] = useState<ChartPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [details, setDetails] = useState<CoinDetails | null>(null)
 
+  // Coin info and stats (fetched once per coin)
+  useEffect(() => {
+    let ignore = false
+
+    async function fetchDetails() {
+      try {
+        const res = await fetch(
+          `https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false`
+        )
+        if (!res.ok) throw new Error(`Request failed (${res.status})`)
+        const json: CoinDetails = await res.json()
+        if (!ignore) setDetails(json)
+      } catch (err) {
+        console.error('Could not load coin details', err)
+      }
+    }
+
+    fetchDetails()
+
+    return () => {
+      ignore = true
+    }
+  }, [id])
+
+  // Chart data (refetched when the range changes)
   useEffect(() => {
     let ignore = false
 
@@ -70,10 +97,41 @@ function CoinDetail() {
       ? new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
       : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
+  const money = (n: number) => `$${n.toLocaleString()}`
+
+  const stats = details
+    ? [
+        { label: 'Market Cap', value: money(details.market_data.market_cap.usd) },
+        { label: '24h High', value: money(details.market_data.high_24h.usd) },
+        { label: '24h Low', value: money(details.market_data.low_24h.usd) },
+        { label: 'All-Time High', value: money(details.market_data.ath.usd) },
+        {
+          label: 'Circulating Supply',
+          value: details.market_data.circulating_supply?.toLocaleString() ?? '—',
+        },
+        {
+          label: 'Total Supply',
+          value: details.market_data.total_supply?.toLocaleString() ?? '—',
+        },
+      ]
+    : []
+
   return (
     <main className="container">
       <Link to="/">← Back</Link>
-      <h1>{id}</h1>
+
+      {details ? (
+        <>
+          <div className="coin-header">
+            <img src={details.image.small} alt={details.name} width={40} height={40} />
+            <h1>{details.name}</h1>
+            <span>{details.symbol.toUpperCase()}</span>
+          </div>
+          <p className="price">{money(details.market_data.current_price.usd)}</p>
+        </>
+      ) : (
+        <h1>{id}</h1>
+      )}
 
       <div className="ranges">
         {RANGES.map((r) => (
@@ -115,6 +173,17 @@ function CoinDetail() {
             <Line type="monotone" dataKey="price" stroke="#38bdf8" dot={false} strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
+      )}
+
+      {stats.length > 0 && (
+        <div className="stats">
+          {stats.map((s) => (
+            <div key={s.label} className="stat">
+              <p className="stat-label">{s.label}</p>
+              <p className="stat-value">{s.value}</p>
+            </div>
+          ))}
+        </div>
       )}
     </main>
   )
