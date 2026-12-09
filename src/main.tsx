@@ -1,14 +1,16 @@
-import { BrowserRouter } from 'react-router-dom'
 import { StrictMode } from 'react'
-import { CurrencyProvider } from './context/CurrencyProvider'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
+import { CurrencyProvider } from './context/CurrencyProvider'
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-  <CurrencyProvider>
-    <App />
-  </CurrencyProvider>
-</BrowserRouter>
+  <StrictMode>
+    <BrowserRouter>
+      <CurrencyProvider>
+        <App />
+      </CurrencyProvider>
+    </BrowserRouter>
+  </StrictMode>,
 )

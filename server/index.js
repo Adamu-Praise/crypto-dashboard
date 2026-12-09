@@ -1,4 +1,6 @@
 import express from 'express'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -64,6 +66,18 @@ app.use('/api', async (req, res) => {
   }
 
   res.status(status).json({ error: 'Could not load data from CoinGecko' })
+})
+
+// Serve the built React app (created by `npm run build`)
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+
+app.use(express.static(DIST))
+
+// Any other GET request gets index.html, so React Router can handle
+// URLs like /coin/bitcoin and /portfolio when someone refreshes or shares them
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next()
+  res.sendFile(path.join(DIST, 'index.html'))
 })
 
 app.listen(PORT, () => {
