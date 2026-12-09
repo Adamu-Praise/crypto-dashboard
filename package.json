@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "npm --prefix server run dev",
+    "dev:all": "concurrently -n web,api \"npm run dev\" \"npm run server\""
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,6 +26,7 @@
     "@vitejs/devtools-rolldown": "^0.8.3",
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.1.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
